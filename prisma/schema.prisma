@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  
+}
+
+model Machine {
+  id        String   @id
+  type      String
+  ageMonths Int      @default(0) @map("age_months")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  analyses  Analysis[]
+
+  @@map("machines")
+}
+
+model Analysis {
+  id                Int      @id @default(autoincrement())
+  machineId         String   @map("machine_id")
+  machineType       String   @map("machine_type")
+  riskLevel         String   @map("risk_level")
+  likelyCause       String?  @map("likely_cause")
+  recommendedAction String?  @map("recommended_action")
+  urgencyWindow     String?  @map("urgency_window")
+  confidence        String
+  temperature       Float?
+  vibration         Float?
+  pressure          Float?
+  operatingHours    Int?     @map("operating_hours")
+  productionLoad    Int?     @map("production_load")
+  machineAge        Int?     @map("machine_age")
+  operatorNotes     String?  @map("operator_notes")
+  createdAt         DateTime @default(now()) @map("created_at")
+  machine           Machine  @relation(fields: [machineId], references: [id], onDelete: Cascade)
+  alerts            Alert[]
+
+  @@map("analyses")
+}
+
+model Alert {
+  id            Int      @id @default(autoincrement())
+  analysisId    Int      @map("analysis_id")
+  acknowledged  Boolean  @default(false)
+  createdAt     DateTime @default(now()) @map("created_at")
+  analysis      Analysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+
+  @@map("alerts")
+}
